@@ -108,6 +108,18 @@ fn every_documented_key_is_accepted_by_the_config() {
         ),
         ("mode", "mode = \"forward\""),
         (
+            "forward_zones[].zone",
+            "[[forward_zones]]\nzone = \"home.example\"\nupstreams = [\"192.0.2.1\"]",
+        ),
+        (
+            "forward_zones[].upstreams",
+            "[[forward_zones]]\nzone = \"home.example\"\nupstreams = [\"tls://192.0.2.1#dns.home.example\"]",
+        ),
+        (
+            "forward_zones[].exclude",
+            "[[forward_zones]]\nzone = \"home.example\"\nupstreams = [\"192.0.2.1\"]\nexclude = [\"regex ^_acme-challenge\\\\.\"]",
+        ),
+        (
             "recursion.roots",
             "[recursion]\nroots = \"/tmp/root.hints\"",
         ),

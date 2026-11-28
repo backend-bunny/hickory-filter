@@ -29,6 +29,7 @@ use crate::{
     config::{Config, Http, Mode},
     fetch::{FetchError, FetchOutcome, Fetcher},
     filter_handler::FilterHandler,
+    forward_zones::ForwardZones,
     forwarder::{ForwarderError, build_catalog},
     http::{self, Endpoint},
     lists::{RequiredListError, Source, Validators},
@@ -379,14 +380,16 @@ async fn serve_dns(
     let mut refresher = Refresher::new(loader, config, Arc::clone(&live))?;
     refresher.initial_load().await?;
 
-    let (catalog, primer) = match config.mode {
+    let (mut catalog, primer) = match config.mode {
         Mode::Forward => (build_catalog(config)?, None),
         Mode::Recursive => {
             let (catalog, primer) = crate::recursion::build_catalog(config).await?;
             (catalog, Some(primer))
         }
     };
+    let forward_zones = ForwardZones::install(&mut catalog, config)?;
     let handler = FilterHandler::new(catalog, Arc::clone(&live), config.filter.response)
+        .with_forward_zones(forward_zones)
         .with_query_log(QueryLog::from_config(&config.log));
     let mut server = Server::new(handler);
     for socket in listeners.udp {

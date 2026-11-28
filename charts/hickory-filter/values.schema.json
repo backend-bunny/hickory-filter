@@ -30,6 +30,17 @@
       "properties": {
         "listen": {"type": "array", "items": {"type": "string"}},
         "upstreams": {"type": "array", "items": {"type": "string"}},
+        "forward_zones": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["zone", "upstreams"],
+            "properties": {
+              "zone": {"type": "string", "minLength": 1},
+              "upstreams": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+              "exclude": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
         "cache_size": {"type": "integer", "minimum": 0},
         "http": {"type": ["string", "boolean"]},
         "mode": {"enum": ["forward", "recursive"]},

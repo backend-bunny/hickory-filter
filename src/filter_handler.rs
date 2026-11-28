@@ -19,6 +19,7 @@ use hickory_server::{
 use crate::{
     blocked::blocked_answer,
     config::Response,
+    forward_zones::ForwardZones,
     logging::{QueryEvent, QueryLog},
     metrics,
     ruleset::{LiveRules, Verdict},
@@ -27,6 +28,7 @@ use crate::{
 /// Answers blocked names per `response`, and forwards everything else.
 pub struct FilterHandler {
     inner: Catalog,
+    forward_zones: Option<ForwardZones>,
     rules: Arc<LiveRules>,
     response: Response,
     query_log: QueryLog,
@@ -38,10 +40,18 @@ impl FilterHandler {
     pub fn new(inner: Catalog, rules: Arc<LiveRules>, response: Response) -> Self {
         Self {
             inner,
+            forward_zones: None,
             rules,
             response,
             query_log: QueryLog::default(),
         }
+    }
+
+    /// Route names excluded from a forward zone past that zone's handler.
+    /// `inner` must hold the zones' handlers (`ForwardZones::install`).
+    pub fn with_forward_zones(mut self, forward_zones: Option<ForwardZones>) -> Self {
+        self.forward_zones = forward_zones;
+        self
     }
 
     /// Log queries as `query_log` says (by default they are only logged at the
@@ -107,11 +117,17 @@ impl RequestHandler for FilterHandler {
             return sent;
         }
 
-        // Everything else is forwarded. An allow rule only changes how the
+        // Everything else is forwarded (to a forward zone's resolvers, or the
+        // default way for names it excludes). An allow rule only changes how the
         // query is counted, and an answer of SERVFAIL means no upstream
         // answered.
-        let answered = self
-            .inner
+        let catalog = match (&self.forward_zones, &question) {
+            (Some(zones), Some((info, _))) => zones
+                .bypass(&info.query.name().to_string())
+                .unwrap_or(&self.inner),
+            _ => &self.inner,
+        };
+        let answered = catalog
             .handle_request::<R, T>(request, response_handle)
             .await;
         if let Some((info, verdict)) = question {

@@ -99,6 +99,8 @@ A standalone binary using `hickory-server` as a library:
                        │ not blocked
    ┌───────────────────┴────────────────────┐
    │ Catalog "." → ForwardZoneHandler        │──▶ upstream resolvers
+   │   (or RecursiveZoneHandler)             │    (or the root servers)
+   │ Catalog "zone." → ForwardZoneHandler    │──▶ that forward zone's resolvers
    └─────────────────────────────────────────┘
 
  list refresher (tokio task) ──fetch/parse──▶ new RuleSet ──swap──▶ FilterHandler
@@ -123,8 +125,8 @@ with every key, and the end-to-end tests run the binary from it.
 
 ### Configuration reference
 
-Keys of the `[filter]`, `[filter.response]`, `[log]`, `[recursion]` and
-`[[filter.lists]]` tables are written with their table: `filter.refresh` is `refresh` in
+Keys of the `[filter]`, `[filter.response]`, `[log]`, `[recursion]`,
+`[[filter.lists]]` and `[[forward_zones]]` tables are written with their table: `filter.refresh` is `refresh` in
 `[filter]`.
 
 | Key | Default | Meaning |
@@ -149,6 +151,9 @@ Keys of the `[filter]`, `[filter.response]`, `[log]`, `[recursion]` and
 | `filter.lists[].rule` | required | A list declaration, `<allow\|block> list <domain\|hosts\|wildcard\|regex> <url>` |
 | `filter.lists[].refresh` | `filter.refresh` | This list's refresh interval; `0` never |
 | `filter.lists[].required` | `false` | Fail startup if the list can't be loaded (a cached copy counts as loaded) |
+| `forward_zones[].zone` | required | A zone whose names, itself included, go to this entry's `upstreams` instead of the default resolution. Not the root |
+| `forward_zones[].upstreams` | required | The zone's resolvers, as IP addresses (forms below). At least one |
+| `forward_zones[].exclude` | none | Names in the zone that are resolved the default way instead, one matcher each: `domain x`, `wildcard *.x` or `regex <pattern>` |
 | `recursion.roots` | `/usr/share/hickory-filter/root.hints` | File of root server hints that recursive mode starts from |
 | `recursion.dnssec` | `validate` | `validate` (built-in root trust anchor), `off`, or the path of a trust anchor file |
 | `recursion.qname_minimization` | `strict` | How much of a query name each name server sees: `strict` or `relaxed` |
@@ -169,6 +174,31 @@ Upstream and bootstrap resolvers are IP addresses, never host names:
 
 `tls://` requires the `#name`. Refresh intervals take units (`"6h"`, `"90m"`);
 `0` disables.
+
+### Forward zones
+
+A `[[forward_zones]]` entry sends a zone's names to resolvers of their own, in
+either mode. That's how names that only a local DNS server knows keep
+resolving, while everything else is still forwarded to the `upstreams` or
+resolved from the root servers:
+
+```toml
+[[forward_zones]]
+zone = "home.example"
+upstreams = ["192.0.2.1"]
+# Still answered the default way, for example so certificate challenges
+# published in public DNS are visible.
+exclude = ["regex ^_acme-challenge\\."]
+```
+
+- The most specific zone holding a name decides. A name that matches one of
+  that zone's `exclude` lines is resolved the default way, even when a wider
+  forward zone also holds it.
+- The filter runs first: a blocked name in a forward zone is still blocked,
+  and an allow rule still wins.
+- Answers from a zone's resolvers are cached like other forwarded answers, and
+  in recursive mode they are not DNSSEC-validated; a zone you forward is one
+  you trust its resolvers for.
 
 ## Recursive mode
 

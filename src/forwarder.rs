@@ -10,13 +10,17 @@
 use std::{fmt, sync::Arc, time::Duration};
 
 use hickory_server::{
+    net::runtime::TokioRuntimeProvider,
     proto::rr::{LowerName, Name},
     resolver::config::ResolveHosts,
     store::forwarder::{ForwardConfig, ForwardZoneHandler},
     zone_handler::Catalog,
 };
 
-use crate::{bootstrap::name_server, config::Config};
+use crate::{
+    bootstrap::name_server,
+    config::{Config, Resolver},
+};
 
 /// How long one attempt at one upstream may take, and how many attempts are
 /// made, so a dead upstream turns into SERVFAIL in about four seconds, before
@@ -36,21 +40,37 @@ impl fmt::Display for ForwarderError {
 
 impl std::error::Error for ForwarderError {}
 
-/// The catalog that forwards every query to the configured upstreams.
-pub fn build_catalog(config: &Config) -> Result<Catalog, ForwarderError> {
-    let name_servers = config.upstreams.iter().map(name_server).collect();
+impl ForwarderError {
+    pub fn new(reason: String) -> Self {
+        Self(reason)
+    }
+}
+
+/// A handler for `origin` that forwards to `upstreams`, keeping at most
+/// `cache_size` answers.
+pub fn forward_handler(
+    origin: Name,
+    upstreams: &[Resolver],
+    cache_size: u64,
+) -> Result<ForwardZoneHandler<TokioRuntimeProvider>, ForwarderError> {
+    let name_servers = upstreams.iter().map(name_server).collect();
     let mut builder = ForwardZoneHandler::builder_tokio(ForwardConfig {
         name_servers,
         options: None,
-    });
+    })
+    .with_origin(origin);
     let options = builder.options_mut();
-    options.cache_size = config.cache_size;
+    options.cache_size = cache_size;
     options.timeout = UPSTREAM_TIMEOUT;
     options.attempts = UPSTREAM_ATTEMPTS;
     // Answer from the upstreams, never from this machine's hosts file.
     options.use_hosts_file = ResolveHosts::Never;
-    let forwarder = builder.build().map_err(ForwarderError)?;
+    builder.build().map_err(ForwarderError)
+}
 
+/// The catalog that forwards every query to the configured upstreams.
+pub fn build_catalog(config: &Config) -> Result<Catalog, ForwarderError> {
+    let forwarder = forward_handler(Name::root(), &config.upstreams, config.cache_size)?;
     let mut catalog = Catalog::new();
     catalog.upsert(LowerName::new(&Name::root()), vec![Arc::new(forwarder)]);
     Ok(catalog)

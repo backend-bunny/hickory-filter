@@ -78,6 +78,16 @@ rule = "block list hosts https://lists.example/hosts.txt"
 refresh = "6h"      # overrides filter.refresh for this list
 required = false    # true: startup fails if this list cannot be loaded
 
+# Forward zones: names in a zone (and below it) go to that zone's own
+# resolvers instead of the upstreams or recursion, in either mode. Typical use:
+# a local zone only the network's own DNS server knows. Names matching an
+# exclude line (domain, wildcard or regex, as in rules but without an action)
+# are answered the default way. The filter still runs first.
+# [[forward_zones]]
+# zone = "home.example"
+# upstreams = ["192.0.2.1"]
+# exclude = ["regex ^_acme-challenge\\."]
+
 # Recursive mode: set mode = "recursive", remove `upstreams`, and tune it here
 # if you need to. Every key is optional. Plain DNS goes to the authoritative
 # servers on port 53 (and TLS probes to port 853), so the network must allow it.

@@ -116,6 +116,22 @@ Things to know:
 - `loadBalancerIP` is deprecated upstream and some clusters ignore it; prefer
   `loadBalancerClass` or your provider's annotations (`service.annotations`).
 
+## Forward zones
+
+`config.forward_zones` sends a zone's names to resolvers of their own, in either mode, for
+example a local zone that only the network's DNS server knows. Names matching an `exclude`
+line are resolved the default way. The filter still runs first. See the project README.
+
+```yaml
+config:
+  forward_zones:
+    - zone: home.example
+      upstreams: ["192.0.2.1"]
+      exclude: ['regex ^_acme-challenge\.']
+```
+
+The pods need to reach those resolvers; the chart restricts no egress.
+
 ## Recursive mode
 
 By default the server forwards to `config.upstreams`. With `mode: recursive` it resolves

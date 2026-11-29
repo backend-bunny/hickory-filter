@@ -1,0 +1,6 @@
+config:
+  mode: recursive
+  forward_zones:
+    - zone: home.example
+      upstreams: ["192.0.2.1"]
+      exclude: ['regex ^_acme-challenge\.']

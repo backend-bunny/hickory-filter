@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/backend-bunny/hickory-filter/compare/v0.3.0...v0.4.0) (2026-11-29)
+
+
+### Features
+
+* **chart:** show the dashboard rankings as tables and make its log selector configurable ([#61](https://github.com/backend-bunny/hickory-filter/issues/61)) ([53e66e7](https://github.com/backend-bunny/hickory-filter/commit/53e66e7470a9f0c796d1a90abd18edd18048c6d3))
+* forward a zone's names to resolvers of their own ([#63](https://github.com/backend-bunny/hickory-filter/issues/63)) ([6858955](https://github.com/backend-bunny/hickory-filter/commit/6858955581d469b78c104919ef3b3361546ad1df))
+
+
+### Bug Fixes
+
+* **deps:** update rust to v1.100.1 ([#60](https://github.com/backend-bunny/hickory-filter/issues/60)) ([cf606d4](https://github.com/backend-bunny/hickory-filter/commit/cf606d43a386b306d108358afc0ae1e1c3545e68))
+
 ## [0.3.0](https://github.com/backend-bunny/hickory-filter/compare/v0.2.0...v0.3.0) (2026-11-27)
 
 

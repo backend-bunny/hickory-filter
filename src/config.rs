@@ -17,7 +17,7 @@ use serde::{
     de::{self, Visitor},
 };
 
-use crate::rules::{RuleLine, parse_rule_line};
+use crate::rules::{Matcher, RuleLine, normalize_name, parse_matcher_line, parse_rule_line};
 
 /// Where the server looks for its configuration when `--config` isn't given.
 pub const DEFAULT_CONFIG_PATH: &str = "/etc/hickory-filter/config.toml";
@@ -81,6 +81,10 @@ pub struct Config {
     pub cache_size: u64,
     #[serde(default)]
     pub http: Http,
+    /// Zones whose names are forwarded to their own resolvers instead of
+    /// being answered the default way. Allowed in both modes.
+    #[serde(default)]
+    pub forward_zones: Vec<ForwardZone>,
     #[serde(default)]
     pub filter: Filter,
     #[serde(default)]
@@ -182,6 +186,36 @@ impl Config {
                     ));
                 }
             }
+        }
+        let mut zones = Vec::new();
+        for zone in &self.forward_zones {
+            let Some(name) = normalize_name(&zone.zone) else {
+                return Err(invalid(
+                    "forward_zones.zone",
+                    &format!(
+                        "`{}` is not a valid DNS name (the root is not a forward zone; set `upstreams` instead)",
+                        zone.zone
+                    ),
+                ));
+            };
+            if zones.contains(&name) {
+                return Err(invalid(
+                    "forward_zones.zone",
+                    &format!("`{name}` is listed more than once"),
+                ));
+            }
+            if zone.upstreams.is_empty() {
+                return Err(invalid(
+                    "forward_zones.upstreams",
+                    &format!("zone `{name}` needs at least one upstream resolver"),
+                ));
+            }
+            for line in &zone.exclude {
+                if let Err(e) = parse_matcher_line(line) {
+                    return Err(invalid("forward_zones.exclude", &e.to_string()));
+                }
+            }
+            zones.push(name);
         }
         let response = &self.filter.response;
         match response.mode {
@@ -580,6 +614,38 @@ pub struct Log {
     pub query_log_client: QueryLogClient,
 }
 
+/// One `[[forward_zones]]` entry: queries for `zone` and every name below it
+/// go to `upstreams`, except names matching an `exclude` line, which are
+/// answered the default way (the top-level `upstreams`, or recursion).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ForwardZone {
+    /// The zone, such as `home.example`.
+    pub zone: String,
+    /// Its resolvers, in the same syntax as the top-level `upstreams`.
+    pub upstreams: Vec<Resolver>,
+    /// Matcher lines (`domain x`, `wildcard *.x`, `regex <pattern>`) for names
+    /// in the zone that are not forwarded to `upstreams`.
+    #[serde(default)]
+    pub exclude: Vec<String>,
+}
+
+impl ForwardZone {
+    /// The normalised zone name. The zone was validated when the
+    /// configuration loaded.
+    pub fn name(&self) -> String {
+        normalize_name(&self.zone).unwrap_or_default()
+    }
+
+    /// The parsed `exclude` lines; every line was validated on load.
+    pub fn exclusions(&self) -> Vec<Matcher> {
+        self.exclude
+            .iter()
+            .filter_map(|line| parse_matcher_line(line).ok())
+            .collect()
+    }
+}
+
 /// The `[filter]` table.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -707,6 +773,63 @@ mod tests {
         assert_eq!(config.filter.response.mode, ResponseMode::Null);
         assert_eq!(config.filter.response.ttl, 3600);
         assert!(config.filter.bootstrap.is_none());
+    }
+
+    #[test]
+    fn forward_zones_parse_in_both_modes() {
+        let zone = "[[forward_zones]]\nzone = \"Home.Example.\"\nupstreams = [\"192.0.2.1\", \"tls://192.0.2.2#dns.home.example\"]\nexclude = [\"regex ^_acme-challenge\\\\.\"]\n";
+        for top in [MINIMAL, "mode = \"recursive\""] {
+            let config = parse(&format!("{top}\n{zone}")).expect("valid");
+            let [zone] = config.forward_zones.as_slice() else {
+                panic!("{:?}", config.forward_zones)
+            };
+            assert_eq!(zone.name(), "home.example");
+            assert_eq!(zone.upstreams.len(), 2);
+            let [exclusion] = zone.exclusions().try_into().expect("one exclusion");
+            assert!(exclusion.matches("_acme-challenge.nas.home.example"));
+            assert!(!exclusion.matches("nas.home.example"));
+        }
+    }
+
+    #[test]
+    fn invalid_forward_zones_are_rejected_with_the_key() {
+        for (zone, key, reason) in [
+            (
+                "zone = \".\"\nupstreams = [\"192.0.2.1\"]",
+                "forward_zones.zone",
+                "set `upstreams` instead",
+            ),
+            (
+                "zone = \"bad zone\"\nupstreams = [\"192.0.2.1\"]",
+                "forward_zones.zone",
+                "not a valid DNS name",
+            ),
+            (
+                "zone = \"home.example\"\nupstreams = []",
+                "forward_zones.upstreams",
+                "at least one upstream",
+            ),
+            (
+                "zone = \"home.example\"\nupstreams = [\"192.0.2.1\"]\nexclude = [\"block domain x.home.example\"]",
+                "forward_zones.exclude",
+                "unknown type `block`",
+            ),
+            (
+                "zone = \"home.example\"\nupstreams = [\"192.0.2.1\"]\nexclude = [\"regex (\"]",
+                "forward_zones.exclude",
+                "invalid regular expression",
+            ),
+        ] {
+            let text = error_text(&format!("{MINIMAL}\n[[forward_zones]]\n{zone}\n"));
+            assert!(text.contains(key), "{text}");
+            assert!(text.contains(reason), "{text}");
+        }
+        let twice = "[[forward_zones]]\nzone = \"home.example\"\nupstreams = [\"192.0.2.1\"]\n";
+        let text = error_text(&format!(
+            "{MINIMAL}\n{twice}{}",
+            twice.replace("home.example", "HOME.example.")
+        ));
+        assert!(text.contains("listed more than once"), "{text}");
     }
 
     #[test]

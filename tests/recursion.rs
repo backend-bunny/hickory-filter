@@ -16,7 +16,7 @@ use hickory_server::proto::{
 mod common;
 use common::{
     authority::{self, Hierarchy},
-    dns::ask_udp,
+    dns::{StubDns, ask_udp},
     netns,
     process::{Process, http_get, http_status_line, spawn, spawn_command},
     signed::{Example, SignedHierarchy},
@@ -363,6 +363,45 @@ async fn a_blocked_name_sends_no_query_to_any_name_server() {
         a_records(&server.ask("www.example.test.").await),
         vec![authority::WWW]
     );
+}
+
+/// A forward zone takes its names away from recursion, except the ones it
+/// excludes; the filter still runs first.
+#[tokio::test]
+async fn a_forward_zone_is_asked_instead_of_the_hierarchy() {
+    let Some(_ns) = netns::enter(
+        "a_forward_zone_is_asked_instead_of_the_hierarchy",
+        &authority::addresses(),
+    ) else {
+        return;
+    };
+    let _hierarchy = Hierarchy::start().await;
+    let forwarded = std::net::Ipv4Addr::new(192, 0, 2, 2);
+    let zone = StubDns::start(forwarded).await;
+    let server = Server::start(
+        "",
+        "",
+        &format!(
+            "[[forward_zones]]\nzone = \"example.test\"\nupstreams = [\"{}\"]\n\
+             exclude = [\"domain www.example.test\"]\n\
+             [filter]\nrules = [\"block domain ads.example.test\"]\n",
+            zone.addr
+        ),
+    );
+    assert_eq!(
+        a_records(&server.ask("nas.example.test.").await),
+        vec![forwarded]
+    );
+    assert_eq!(
+        a_records(&server.ask("www.example.test.").await),
+        vec![authority::WWW],
+        "an excluded name is resolved from the root"
+    );
+    assert_eq!(
+        a_records(&server.ask("ads.example.test.").await),
+        vec![std::net::Ipv4Addr::UNSPECIFIED]
+    );
+    assert_eq!(zone.asked(), ["nas.example.test."]);
 }
 
 /// An allow rule beats a block rule in recursive mode as well.

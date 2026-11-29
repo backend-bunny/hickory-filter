@@ -38,6 +38,23 @@ impl PartialEq for Matcher {
     }
 }
 
+impl Matcher {
+    /// Whether `name`, already normalised (lower case, no trailing dot),
+    /// matches. Used for short lists; the rule set has its own index.
+    pub fn matches(&self, name: &str) -> bool {
+        match self {
+            Self::Domain(domain) => name == domain,
+            Self::Wildcard(base) => {
+                name == base
+                    || name
+                        .strip_suffix(base.as_str())
+                        .is_some_and(|rest| rest.ends_with('.'))
+            }
+            Self::Regex(regex) => regex.is_match(name),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Rule {
     pub action: Action,
@@ -240,24 +257,48 @@ pub fn parse_rule_line(line: &str) -> Result<RuleLine, RuleError> {
             "unknown type `{type_word}`; accepted types are `domain`, `wildcard`, `regex` (or `list <type> <url>`)"
         )));
     }
-    if value.is_empty() {
-        return Err(err(format!("missing value after `{type_word}`")));
+    let matcher = parse_matcher(type_word, value).map_err(err)?;
+    Ok(RuleLine::Rule(Rule { action, matcher }))
+}
+
+/// Parse a matcher line without an action: `<domain|wildcard|regex> <value>`.
+pub fn parse_matcher_line(line: &str) -> Result<Matcher, RuleError> {
+    let err = |reason: String| RuleError {
+        rule: line.to_owned(),
+        reason,
+    };
+    let (type_word, value) = split_word(line);
+    if type_word.is_empty() {
+        return Err(err(
+            "empty line; expected `<domain|wildcard|regex> <value>`".to_owned(),
+        ));
     }
-    let matcher = match type_word {
+    if !matches!(type_word, "domain" | "wildcard" | "regex") {
+        return Err(err(format!(
+            "unknown type `{type_word}`; accepted types are `domain`, `wildcard`, `regex`"
+        )));
+    }
+    parse_matcher(type_word, value.trim_end()).map_err(err)
+}
+
+/// The matcher of type `type_word` (`domain`, `wildcard` or `regex`).
+fn parse_matcher(type_word: &str, value: &str) -> Result<Matcher, String> {
+    if value.is_empty() {
+        return Err(format!("missing value after `{type_word}`"));
+    }
+    Ok(match type_word {
         "domain" => Matcher::Domain(
-            normalize_name(value)
-                .ok_or_else(|| err(format!("`{value}` is not a valid DNS name")))?,
+            normalize_name(value).ok_or_else(|| format!("`{value}` is not a valid DNS name"))?,
         ),
         "wildcard" => Matcher::Wildcard(parse_wildcard(value).ok_or_else(|| {
-            err(format!(
+            format!(
                 "`{value}` is not a valid wildcard; its base name must be a valid DNS name (accepted spellings: `x`, `*.x`, `.x`, `||x^`, `address=/x/…`)"
-            ))
+            )
         })?),
         _ => Matcher::Regex(
-            Regex::new(value).map_err(|e| err(format!("invalid regular expression: {e}")))?,
+            Regex::new(value).map_err(|e| format!("invalid regular expression: {e}"))?,
         ),
-    };
-    Ok(RuleLine::Rule(Rule { action, matcher }))
+    })
 }
 
 /// What one line of a list file turned out to be.

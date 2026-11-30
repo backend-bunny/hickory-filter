@@ -113,41 +113,41 @@
         }
       }
     },
-    "cargo-deny@0.21.0": {
-      "last_modified": "2026-11-22T18:15:35Z",
-      "resolved": "github:NixOS/nixpkgs/619c39f6eac5d1ed6b8f073a9414baf7034b2356#cargo-deny",
+    "cargo-deny@0.22.2": {
+      "last_modified": "2026-11-29T13:33:18Z",
+      "resolved": "github:NixOS/nixpkgs/d9479961b0aad699cf4ab2f6b5b4d8751dabeaea#cargo-deny",
       "source": "devbox-search",
-      "version": "0.21.0",
+      "version": "0.22.2",
       "systems": {
         "aarch64-darwin": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/x059dz1vap0mcy4r6v9ljkg71cycndmz-cargo-deny-0.21.0",
+              "path": "/nix/store/3yvlmjksknr66vppy5dk3s44y626qnxq-cargo-deny-0.22.2",
               "default": true
             }
           ],
-          "store_path": "/nix/store/x059dz1vap0mcy4r6v9ljkg71cycndmz-cargo-deny-0.21.0"
+          "store_path": "/nix/store/3yvlmjksknr66vppy5dk3s44y626qnxq-cargo-deny-0.22.2"
         },
         "aarch64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/k6nfyrhs5abwmvywssgfcxx2mmj44b4z-cargo-deny-0.21.0",
+              "path": "/nix/store/na424rb1ri19qcsmkjscp2zp8v2wvqkn-cargo-deny-0.22.2",
               "default": true
             }
           ],
-          "store_path": "/nix/store/k6nfyrhs5abwmvywssgfcxx2mmj44b4z-cargo-deny-0.21.0"
+          "store_path": "/nix/store/na424rb1ri19qcsmkjscp2zp8v2wvqkn-cargo-deny-0.22.2"
         },
         "x86_64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/mi736pldiv2jm1xskl041dz0fs1cgwjz-cargo-deny-0.21.0",
+              "path": "/nix/store/0zchyrlmnaa1906ad3n40f8fvmx7fqic-cargo-deny-0.22.2",
               "default": true
             }
           ],
-          "store_path": "/nix/store/mi736pldiv2jm1xskl041dz0fs1cgwjz-cargo-deny-0.21.0"
+          "store_path": "/nix/store/0zchyrlmnaa1906ad3n40f8fvmx7fqic-cargo-deny-0.22.2"
         }
       }
     },

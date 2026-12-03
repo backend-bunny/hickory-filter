@@ -123,7 +123,7 @@ An annotation set explicitly in `podAnnotations` SHALL take precedence over the 
 - **THEN** rendering fails with a message that the metrics endpoint is disabled
 
 ### Requirement: Optional Grafana dashboard resources
-The chart SHALL offer, each off by default, a `GrafanaDashboard` custom resource for the Grafana operator (`grafana.integreatly.org`) and a ConfigMap labelled for the Grafana sidecar dashboard loader, each carrying the dashboard file packaged in the chart's `dashboards/` directory. The operator resource SHALL take its instance selector and folder from values, and the ConfigMap's label and namespace SHALL be configurable.
+The chart SHALL offer, each off by default, a `GrafanaDashboard` custom resource for the Grafana operator (`grafana.integreatly.org`) and a ConfigMap labelled for the Grafana sidecar dashboard loader, each carrying the dashboard file packaged in the chart's `dashboards/` directory. The operator resource SHALL take its instance selector and folder from values, and the ConfigMap's label and namespace SHALL be configurable. When `dashboard.logSelector` is set, both resources SHALL carry the dashboard with that value as the default of its log stream selector; when it is empty, the packaged dashboard SHALL be carried unchanged.
 
 #### Scenario: Operator resource
 - **GIVEN** the operator resource is enabled with an instance selector
@@ -138,6 +138,11 @@ The chart SHALL offer, each off by default, a `GrafanaDashboard` custom resource
 #### Scenario: Off by default
 - **WHEN** the chart is rendered with default values
 - **THEN** no `GrafanaDashboard` and no dashboard ConfigMap is rendered
+
+#### Scenario: Log stream selector default
+- **GIVEN** both dashboard resources are enabled and `dashboard.logSelector` is `{service_name="hickory-filter"}`
+- **WHEN** the chart is rendered
+- **THEN** in both resources the dashboard's log stream selector defaults to `{service_name="hickory-filter"}`, the packaged default appears nowhere, and the dashboard is valid JSON
 
 ### Requirement: Chart validated in CI
 Every change SHALL lint the chart and validate its rendered manifests against the Kubernetes API schemas, for the default values and for a values file that enables every optional resource.
@@ -232,3 +237,11 @@ Rendering SHALL fail, with a message that names the values, when `service.extern
 #### Scenario: Timeout without client-IP affinity
 - **WHEN** `service.sessionAffinityTimeoutSeconds` is set and `service.sessionAffinity` is unset
 - **THEN** rendering fails with a message that names both values
+
+### Requirement: Forward zones in the configuration values
+The chart's values schema SHALL accept `config.forward_zones`, a list of objects with a required `zone`, required non-empty `upstreams` and optional `exclude`, and SHALL reject other keys in those objects. The chart SHALL render the list into the configuration file unchanged.
+
+#### Scenario: Forward zone rendered
+- **GIVEN** `config.forward_zones` with one zone, its upstreams and an exclusion
+- **WHEN** the chart is rendered
+- **THEN** the configuration file has a matching `[[forward_zones]]` entry

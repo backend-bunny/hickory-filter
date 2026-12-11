@@ -7,7 +7,7 @@
     "rustfmt@1.99.1",
     "gcc@16.2.0",
     "protobuf@36.2",
-    "kubernetes-helm@4.3.2",
+    "kubernetes-helm@4.3.3",
     "kubeconform@0.8.0",
     "melange@0.59.2",
     "apko@1.2.37",
@@ -16,7 +16,7 @@
     "bubblewrap@0.13.1",
     "python@3.15.2",
     "jq@1.8.2",
-    "cargo-deny@0.22.2",
+    "cargo-deny@0.22.3",
     "cargo-auditable@0.7.7"
   ]
 }

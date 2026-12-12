@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.1](https://github.com/backend-bunny/hickory-filter/compare/v0.4.0...v0.4.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([#65](https://github.com/backend-bunny/hickory-filter/issues/65)) ([f6c4049](https://github.com/backend-bunny/hickory-filter/commit/f6c404958e9d31bab74b242c1a9b0b537da94b33))
+* **deps:** lock file maintenance ([#66](https://github.com/backend-bunny/hickory-filter/issues/66)) ([1c90a17](https://github.com/backend-bunny/hickory-filter/commit/1c90a171f594cbf2c323d9b4923f650d58d5e75e))
+* **deps:** update build toolchain ([#73](https://github.com/backend-bunny/hickory-filter/issues/73)) ([db4a75c](https://github.com/backend-bunny/hickory-filter/commit/db4a75c5efd86caeba85c06a0a85e1a88f979ca7))
+* **deps:** update dependency cargo-deny to v0.22.2 ([#68](https://github.com/backend-bunny/hickory-filter/issues/68)) ([2c86ecb](https://github.com/backend-bunny/hickory-filter/commit/2c86ecbbea7727e34922d8cc9a414b9e5d864b9a))
+* **deps:** update dependency cosign to v3.1.6 ([#64](https://github.com/backend-bunny/hickory-filter/issues/64)) ([c6d0bbb](https://github.com/backend-bunny/hickory-filter/commit/c6d0bbb7047fd1b10d3ca47a0063cd4fa430515a))
+
 ## [0.4.0](https://github.com/backend-bunny/hickory-filter/compare/v0.3.0...v0.4.0) (2026-11-29)
 
 

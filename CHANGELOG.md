@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.1](https://github.com/backend-bunny/hickory-filter/compare/v0.4.0...v0.4.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([#65](https://github.com/backend-bunny/hickory-filter/issues/65)) ([f6c4049](https://github.com/backend-bunny/hickory-filter/commit/f6c404958e9d31bab74b242c1a9b0b537da94b33))
+* **deps:** lock file maintenance ([#66](https://github.com/backend-bunny/hickory-filter/issues/66)) ([1c90a17](https://github.com/backend-bunny/hickory-filter/commit/1c90a171f594cbf2c323d9b4923f650d58d5e75e))
+* **deps:** lock file maintenance ([#71](https://github.com/backend-bunny/hickory-filter/issues/71)) ([fd7adbe](https://github.com/backend-bunny/hickory-filter/commit/fd7adbe67dfa721bd7c1d22560cc88bc600ccce8))
+* **deps:** lock file maintenance ([#74](https://github.com/backend-bunny/hickory-filter/issues/74)) ([1efdb6f](https://github.com/backend-bunny/hickory-filter/commit/1efdb6f66df047c3fdca3de253cbe1810a4d7bff))
+* **deps:** update build toolchain ([#73](https://github.com/backend-bunny/hickory-filter/issues/73)) ([db4a75c](https://github.com/backend-bunny/hickory-filter/commit/db4a75c5efd86caeba85c06a0a85e1a88f979ca7))
+* **deps:** update build toolchain ([#79](https://github.com/backend-bunny/hickory-filter/issues/79)) ([54c7136](https://github.com/backend-bunny/hickory-filter/commit/54c713674e4ae051f510ed4c8a3f4d3822759b38))
+* **deps:** update dependency apko to v1.5.13 ([#76](https://github.com/backend-bunny/hickory-filter/issues/76)) ([b7af5aa](https://github.com/backend-bunny/hickory-filter/commit/b7af5aad6af566065bf599f5c2f523cfa5c09405))
+* **deps:** update dependency cargo-deny to v0.22.2 ([#68](https://github.com/backend-bunny/hickory-filter/issues/68)) ([2c86ecb](https://github.com/backend-bunny/hickory-filter/commit/2c86ecbbea7727e34922d8cc9a414b9e5d864b9a))
+* **deps:** update dependency cosign to v3.1.6 ([#64](https://github.com/backend-bunny/hickory-filter/issues/64)) ([c6d0bbb](https://github.com/backend-bunny/hickory-filter/commit/c6d0bbb7047fd1b10d3ca47a0063cd4fa430515a))
+
 ## [0.4.0](https://github.com/backend-bunny/hickory-filter/compare/v0.3.0...v0.4.0) (2026-11-29)
 
 

@@ -5,6 +5,8 @@
     "helpers:pinGitHubActionDigests",
     ":dependencyDashboard"
   ],
+  "minimumReleaseAge": "7 days",
+  "minimumReleaseAgePackageManagerSync": true,
   "customManagers": [
     {
       "customType": "regex",
@@ -63,6 +65,12 @@
       "groupName": "github actions",
       "semanticCommitType": "ci",
       "semanticCommitScope": "deps"
+    },
+    {
+      "description": "Devbox relocking has no release timestamps and can't enforce an age itself, so its status check would stay pending forever. devbox.json pins exact versions",
+      "matchManagers": ["devbox"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "minimumReleaseAge": null
     }
   ],
   "lockFileMaintenance": {

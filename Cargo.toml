@@ -27,6 +27,8 @@ socket2 = { version = "0.6.5", features = ["all"] }
 hyper = { version = "1.13.0", features = ["server", "http1"] }
 hyper-util = { version = "0.1.21", features = ["tokio", "server", "server-graceful", "http1"] }
 http-body-util = "0.1.5"
+# Share hickory-resolver's metrics facade: incompatible versions have separate
+# global recorders. Upgrade the facade and exporter only with Hickory support.
 metrics = "0.24.6"
 metrics-exporter-prometheus = { version = "0.18.3", default-features = false }
 tracing = "0.1.44"

@@ -41,6 +41,18 @@
       "semanticCommitScope": "deps"
     },
     {
+      "description": "Keep the metrics facade compatible with the pinned hickory-resolver so its counters reach the same global recorder",
+      "matchManagers": ["cargo"],
+      "matchDepNames": ["metrics"],
+      "allowedVersions": "<0.25"
+    },
+    {
+      "description": "Keep the Prometheus exporter on the same metrics facade as the pinned hickory-resolver",
+      "matchManagers": ["cargo"],
+      "matchDepNames": ["metrics-exporter-prometheus"],
+      "allowedVersions": "<0.19"
+    },
+    {
       "description": "Build toolchain (devbox: rust, melange, apko, cosign, ...; rust-toolchain.toml) in one PR",
       "matchManagers": ["devbox", "rust-toolchain"],
       "groupName": "build toolchain",

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.2](https://github.com/backend-bunny/hickory-filter/compare/v0.4.1...v0.4.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([#78](https://github.com/backend-bunny/hickory-filter/issues/78)) ([08cbcd8](https://github.com/backend-bunny/hickory-filter/commit/08cbcd88b60ce76194fb0375c4e8a99110a12433))
+* **deps:** lock file maintenance ([#81](https://github.com/backend-bunny/hickory-filter/issues/81)) ([f5e06be](https://github.com/backend-bunny/hickory-filter/commit/f5e06be959843618f46322521172bf41dcbdd760))
+* **deps:** update rust crates ([#69](https://github.com/backend-bunny/hickory-filter/issues/69)) ([bd9afff](https://github.com/backend-bunny/hickory-filter/commit/bd9afff12ed83531a497ff77800bc14d2871bb9d))
+
 ## [0.4.1](https://github.com/backend-bunny/hickory-filter/compare/v0.4.0...v0.4.1) (2026-12-25)
 
 
